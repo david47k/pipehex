@@ -27,7 +27,6 @@ export interface View {
 	gameWidth: number;
 	gameHeight: number;
 	container: HTMLElement;
-	drawMethod: number;
 	alwaysRenderAll: number;
 	canvasCache: Map<number, HTMLCanvasElement>;
 	hexTileMask: any;
@@ -42,8 +41,6 @@ export class View {
 		this.gameWidth = gameWidth;
 		this.gameHeight = gameHeight;
 		this.container = document.getElementById('container');
-		//this.scoreboard = document.getElementById('scoreboard');
-		this.drawMethod = 1;
 		this.alwaysRenderAll = 0;
 		this.canvasCache = new Map();
 		this.hexTileMask = null;
@@ -293,31 +290,26 @@ export class View {
 				
 		for (const idx of gm.renderSet) {
 			const [x,y] = gm.game.xyFromIdx(idx);
-			if(this.drawMethod == 0) {
-			} else if(this.drawMethod == 1) {
-				let hexCanvas = null;
-				if(gm.game.winningAnimation.started && this.gameWidth == 5 && this.gameHeight == 5) {
-					let patternIdx = gm.puzzleIdx % PATTERNS5.length;
-					let palIdx = Math.floor((ts - gm.game.winningAnimation.start_ts)/100) + PATTERNS5[patternIdx][y*this.gameWidth+x];
-					palIdx = Math.floor(palIdx)%(PALETTE.length);
-					hexCanvas = this.getHexCanvas(palIdx);					
-				} else if(gm.game.winningAnimation.started) {
-					let palIdx = Math.floor((ts - gm.game.winningAnimation.start_ts)/100) + y;
-					palIdx = Math.floor(palIdx)%(PALETTE.length);
-					hexCanvas = this.getHexCanvas(palIdx);					
-				} else if(game.grid[y][x].looped) {
-					hexCanvas = this.getHexCanvas(PALETTE_ANNEX+1);
-				} else {
-					hexCanvas = this.getHexCanvas(PALETTE_ANNEX+2);
-				}
-				
-				this.renderFromCanvas(hexCanvas, this.context, x, y);
-				let colorIdx = gm.game.grid[y][x].color;
-				let srcCanvas = this.getLineCanvas(game.grid[y][x].conns,colorIdx);
-				this.renderFromCanvas(srcCanvas, this.context, x, y);
+			let hexCanvas = null;
+			if(gm.game.winningAnimation.started && this.gameWidth == 5 && this.gameHeight == 5) {
+				let patternIdx = gm.puzzleIdx % PATTERNS5.length;
+				let palIdx = Math.floor((ts - gm.game.winningAnimation.start_ts)/100) + PATTERNS5[patternIdx][y*this.gameWidth+x];
+				palIdx = Math.floor(palIdx)%(PALETTE.length);
+				hexCanvas = this.getHexCanvas(palIdx);					
+			} else if(gm.game.winningAnimation.started) {
+				let palIdx = Math.floor((ts - gm.game.winningAnimation.start_ts)/100) + y;
+				palIdx = Math.floor(palIdx)%(PALETTE.length);
+				hexCanvas = this.getHexCanvas(palIdx);					
+			} else if(game.grid[y][x].looped) {
+				hexCanvas = this.getHexCanvas(PALETTE_ANNEX+1);
 			} else {
-				// unimplemented draw method
+				hexCanvas = this.getHexCanvas(PALETTE_ANNEX+2);
 			}
+			
+			this.renderFromCanvas(hexCanvas, this.context, x, y);
+			let colorIdx = gm.game.grid[y][x].color;
+			let srcCanvas = this.getLineCanvas(game.grid[y][x].conns,colorIdx);
+			this.renderFromCanvas(srcCanvas, this.context, x, y);
 		};
 		
 		// clear the render set, now we've rendered all the tiles
