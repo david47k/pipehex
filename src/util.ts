@@ -26,3 +26,11 @@ export function setHideClass(element: Element, active: boolean) {
         element.classList.add('hide');
     }    
 }    
+
+export function unpackParams(t: ThisType<any>, params: Object) {
+	// this is a funny way to destructure default parameters
+    // it will take an object and unpack all its contents into this
+	for(const [key, value] of Object.entries(params)) {
+		if(params.hasOwnProperty(key)) Object.defineProperty(t, key, { value: Object.getOwnPropertyDescriptor(params, key).value, writable: true });
+	}
+}

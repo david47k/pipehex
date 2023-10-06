@@ -6,8 +6,8 @@
  */
 
 import { Timer } from './timer.js';
-import { Tile } from './tile.js';
-import { arrayEqual } from './util.js';
+import { Tile, Conns } from './tile.js';
+import { arrayEqual, unpackParams } from './util.js';
 
 const BASE = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_-';
 
@@ -42,9 +42,10 @@ export class Game {
 		this.wintime = '';
 		
 		// this is a funny way of avoiding jsdoc/ts destructuring type issues
-		for(const [key, value] of Object.entries(params)) {
-			if(params.hasOwnProperty(key)) Object.defineProperty(this, key, { value: Object.getOwnPropertyDescriptor(params, key).value, writable: true });
-		}
+		// for(const [key, value] of Object.entries(params)) {
+		// 	if(params.hasOwnProperty(key)) Object.defineProperty(this, key, { value: Object.getOwnPropertyDescriptor(params, key).value, writable: true });
+		// }
+		unpackParams(this, params);
 
 		// re-juice these objects with the correct type
 		this.grid = this.newGrid(this.grid);
@@ -95,15 +96,15 @@ export class Game {
 		// convert into a conns array e.g. [ 0, 1, 0, 1, 1, 1 ]
 		for (let y=0; y<this.height; y++) {
 			for (let x=0; x<this.width; x++) {
-				let conns = [ 0, 0, 0, 0, 0, 0 ];
+				let conns: Conns = [ false, false, false, false, false, false ];
 				let byte = bytes[y*this.width+x];
 				let idx = BASE.indexOf(byte);
-				if((idx & 0x01) == 0x01) conns[0] = 1;
-				if((idx & 0x02) == 0x02) conns[1] = 1;
-				if((idx & 0x04) == 0x04) conns[2] = 1;
-				if((idx & 0x08) == 0x08) conns[3] = 1;
-				if((idx & 0x10) == 0x10) conns[4] = 1;
-				if((idx & 0x20) == 0x20) conns[5] = 1;
+				if((idx & 0x01) == 0x01) conns[0] = true;
+				if((idx & 0x02) == 0x02) conns[1] = true;
+				if((idx & 0x04) == 0x04) conns[2] = true;
+				if((idx & 0x08) == 0x08) conns[3] = true;
+				if((idx & 0x10) == 0x10) conns[4] = true;
+				if((idx & 0x20) == 0x20) conns[5] = true;
 				grid[y][x].setup(conns);
 			}
 		}

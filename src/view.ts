@@ -5,7 +5,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
-import { Tile }  from './tile.js';
+import { Tile, Conns }  from './tile.js';
 import { gameManager } from './game-manager.js';
 import { Game } from './game.js';
 import { setAriaPressed, setHideClass } from './util.js';
@@ -195,7 +195,7 @@ export class View {
 		this.hexTileMask = mask;
 	}
 
-	getLineCanvas(conns: number[], colorIdx: number): HTMLCanvasElement {
+	getLineCanvas(conns: Conns, colorIdx: number): HTMLCanvasElement {
 		// Use 2d context line drawing functions.
 		// check if it is in cache
 		// create key

@@ -25,28 +25,30 @@ const shapes = [ "ZERO", "ONE", "TWO_NARROW", "TWO_WIDE", "TWO_STRAIGHT", "THREE
 	"THREE_Y_RIGHT", "THREE_Y_WIDE", "FOUR_K", "FOUR_PLANE", "FOUR_X", "FIVE", "SIX" ];
 */
 
-function coinFlip() { // return 0 or 1
-	return Math.trunc(Math.random() * 2);
+function coinFlip(): boolean { // return 0 or 1
+	return Math.trunc(Math.random() * 2) == 1;
 }
 
-const shapeMatchArr = [
-	[ 0, 0, 0, 0, 0, 0 ], // zero
-	[ 1, 0, 0, 0, 0, 0 ], // one
-    [ 1, 1, 0, 0, 0, 0 ], // two_narrow
-    [ 1, 0, 1, 0, 0, 0 ], // two_wide 
-    [ 1, 0, 0, 1, 0, 0 ], // two_straight 
-    [ 1, 1, 1, 0, 0, 0 ], // three_e     
-    [ 1, 0, 1, 1, 0, 0 ], // three_y_left
-    [ 1, 0, 0, 1, 1, 0 ], // three_y_right
-    [ 1, 0, 1, 0, 1, 0 ], // three_y_wide
-    [ 1, 1, 1, 1, 0, 0 ], // four_k      
-    [ 1, 0, 1, 1, 1, 0 ], // four_plane  
-    [ 1, 1, 0, 1, 1, 0 ], // four_x      
-    [ 1, 1, 1, 1, 1, 0 ], // five         
-    [ 1, 1, 1, 1, 1, 1 ], // six         
+export type Conns = [boolean, boolean, boolean, boolean, boolean, boolean];
+
+const shapeMatchArr: Conns[] = [
+	[ false, false, false, false, false, false ], // zero
+	[ true , false, false, false, false, false ], // one
+    [ true , true , false, false, false, false ], // two_narrow
+    [ true , false, true , false, false, false ], // two_wide 
+    [ true , false, false, true , false, false ], // two_straight 
+    [ true , true , true , false, false, false ], // three_e     
+    [ true , false, true , true , false, false ], // three_y_left
+    [ true , false, false, true , true , false ], // three_y_right
+    [ true , false, true , false, true , false ], // three_y_wide
+    [ true , true , true , true , false, false ], // four_k      
+    [ true , false, true , true , true , false ], // four_plane  
+    [ true , true , false, true , true , false ], // four_x      
+    [ true , true , true , true , true , false ], // five         
+    [ true , true , true , true , true , true  ], // six         
 ];
 
-function shapeMatch(connsA: number[], connsB: number[]): {m:boolean, a:number} { // type ibool[6], ibool[6]
+function shapeMatch(connsA: Conns, connsB: Conns): {m:boolean, a:number} { // type ibool[6], ibool[6]
 	var rconns = connsB;
 	for (var i=0; i<6; i++) {
 		if(arrayEqual(rconns, connsA)) {
@@ -58,12 +60,12 @@ function shapeMatch(connsA: number[], connsB: number[]): {m:boolean, a:number} {
 	return { m: false, a:0 };
 }
 	
-function connsToShapeAngle(conns: number[]): {s:number, a:number} {		// conns type: bool[6]
+function connsToShapeAngle(conns: Conns): {s:number, a:number} {		// conns type: bool[6]
 	let pipeCount = 0;
 	let angleIdx = 0;
 	let angleFound = 0;
 	for (let i = 0; i < 6; i++) {
-		if(conns[i] == 1) {
+		if(conns[i] == true) {
 			pipeCount++;
 			if(!angleFound) {
 				angleIdx = i; // find angle for pipeCount = 1
@@ -94,7 +96,7 @@ function connsToShapeAngle(conns: number[]): {s:number, a:number} {		// conns ty
 }
 
 export interface Tile {
-	conns: number[];
+	conns: Conns;
 	shape: number;
 	angle: number;
 	color: number;
@@ -103,17 +105,26 @@ export interface Tile {
 	looped: boolean;
 }
 
+export interface TileParams {
+	conns?: Conns;
+	color?: number;
+	isolated?: boolean;
+	locked?: boolean;
+	looped?: boolean;
+}
+
 export class Tile {
-	constructor( { conns = [coinFlip(), coinFlip(), coinFlip(), coinFlip(), coinFlip(), coinFlip()],
-					color = PALETTE_ANNEX, isolated = true, locked = false, looped = false } = {} ) {
+	constructor( { 	conns = [coinFlip(), coinFlip(), coinFlip(), coinFlip(), coinFlip(), coinFlip()],
+					color = PALETTE_ANNEX, isolated = true, locked = false, looped = false }: TileParams = {} ) {
 		this.conns = conns;
+		this.color = color;
+		this.isolated = isolated;
+		this.locked = locked;
+		this.looped = looped;
+
 		let shapeAngle = connsToShapeAngle(this.conns);
 		this.shape = shapeAngle.s;
 		this.angle = shapeAngle.a;
-		this.color = color; 	// color type: colorsIndex
-		this.isolated = isolated;	// are we connected to any other tiles?
-		this.locked = locked;	//
-		this.looped = looped;	//
 	}
 	rotate(ccw = false) {
 		if(!ccw) { // not counter-clockwise
@@ -138,7 +149,7 @@ export class Tile {
 			}			
 		}
 	}
-	setup(nconns: number[]) {
+	setup(nconns: Conns) {
 		this.conns = nconns;
 		const shapeAngle = connsToShapeAngle(this.conns);
 		this.shape = shapeAngle.s;
