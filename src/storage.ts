@@ -30,17 +30,17 @@ export default {
 	saveMap: function(key: string, val: Map<any,any>) {		
 		localStorage.setItem('phex_'+key, JSON.stringify(val, replacerMap));
 	},
-	loadMap: function(key: string, def: Map<any,any>) {
+	loadMap: function(key: string, def: Map<any,any>): Map<any,any> {
 		var o = localStorage.getItem('phex_'+key);
 		if(o == null) return def;
 		return JSON.parse(o, reviverMap);
 	},
-	loadInt: function(key: string, def: number | null) {
+	loadInt: function(key: string, def: number | null): number {
 		var x = parseInt(localStorage.getItem('phex_'+key));
 		if(isNaN(x)) return def;
 		return x;
 	},
-	loadStr: function(key: string, def: string | null) {
+	loadStr: function(key: string, def: string | null): string {
 		let r = localStorage.getItem('phex_'+key);
 		if(r == null) return def;
 		return r;
@@ -48,7 +48,7 @@ export default {
 	saveObj: function(key: string, val: any) {
 		localStorage.setItem('phex_'+key, JSON.stringify(val));
 	},
-	loadObj: function(key: string, def: any) {
+	loadObj: function(key: string, def: any): any {
 		var o = localStorage.getItem('phex_'+key);
 		if(o == null) return def;
 		return JSON.parse(o);

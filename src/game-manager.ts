@@ -5,44 +5,22 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
-import CONFIG from './config.js';
 import { View, PALETTE, PALETTE_ANNEX } from './view.js';
 import Storage from './storage.js';
 import { Timer, timestringFrom } from './timer.js';
-import { Tile } from './tile.js';
-import { arrayEqual } from './util.js';
 import { Game } from './game.js';
 
-function rand_inclusive(n: number) {
-	return Math.trunc(Math.random() * (n+1));
-}
-
-
-/** @typedef {{width: number, height: number, grid: null | Tile[][], solvedGrid: null|Tile[][], won: boolean, title: string, timer: any }} GameLike */
-
-// destructuring alternative. overwrites the default values we've already assigned.
-// for(const [key, value] of Object.entries(params)) {
-//   Object.defineProperty(this, key, { value: value, writable: true });
-// }
-
-// destructuring alternative. uses params if provided, otherwise uses defaultParams
-// for(const [key, value] of Object.entries(defaultParams)) {
-//   if(params.hasOwn(key) Object.defineProperty(this, key, { value: Object.getOwnPropertyDescriptor(params, key), writable: true });
-//	 else Object.defineProperty(this, key, { value: value, writable: true });
-// }
-
-
 type OnLoadFn = (a: Array<string>) => void;
+
 function readFile(filename: string, onloadfn: OnLoadFn) {
     const oReq = new XMLHttpRequest();
     oReq.open("GET", filename, true);
     oReq.responseType = "text";
     oReq.onload = function(oEvent) {
 		const t = oReq.response;
-		console.log("puzzle file loaded: ",filename);
+		console.log("puzzle file loaded: ", filename);
 		// parse CSV into lines
-		/** @type { Array<string> } */
-		let puzzleArr = [];
+		let puzzleArr: string[] = [];
 		let lines = t.split("\n");
 		for(let l of lines) {
 			if(l.length>8) puzzleArr.push(l);
@@ -68,11 +46,9 @@ export interface GameManager {
 
 export class GameManager {
 	constructor() {
-		/** @type {Map<string,Array<string>>} */
 		this.PUZZLES = new Map();
-		/** @type {string} */
-		this.puzzleType = Storage.loadStr('puzzleType','5');
-		this.puzzleIdx = Storage.loadInt('puzzleIdx'+this.puzzleType,0);
+		this.puzzleType = Storage.loadStr('puzzleType', '5');
+		this.puzzleIdx = Storage.loadInt('puzzleIdx'+this.puzzleType, 0);
 		this.showStats = false;
 		this.showFPS = false;
 		this.showTimer = true;
@@ -89,7 +65,7 @@ export class GameManager {
 		this.game = this.loadGame(parseInt(this.puzzleType));
 		this.updateStats();
 		
-		this.view = new View(this.game.width,this.game.height);
+		this.view = new View(this.game.width, this.game.height);
 
 		this.restart({restartSolved:false, restartGame:false});
 
@@ -115,8 +91,8 @@ export class GameManager {
 			ev.stopImmediatePropagation();
 			var gm = gameManager;
 			var [x, y] = gm.game.xyFromPixelCoords(ev.offsetX, ev.offsetY);
-			if(gm.game.inBounds(x,y)) {
-				gm.click(x,y,ev.buttons);
+			if(gm.game.inBounds(x, y)) {
+				gm.click(x, y, ev.buttons);
 			}
 			return false;
 		});
@@ -126,7 +102,7 @@ export class GameManager {
 			console.log("No previous puzzles!");
 		} else {
 			this.puzzleIdx--;
-			Storage.saveInt('puzzleIdx'+this.puzzleType,this.puzzleIdx);
+			Storage.saveInt('puzzleIdx'+this.puzzleType, this.puzzleIdx);
 			this.restart();
 		}
 	}
@@ -135,7 +111,7 @@ export class GameManager {
 			console.log("Ran out of puzzles!");
 		} else {
 			this.puzzleIdx++;
-			Storage.saveInt('puzzleIdx'+this.puzzleType,this.puzzleIdx);
+			Storage.saveInt('puzzleIdx'+this.puzzleType, this.puzzleIdx);
 			this.restart();
 		}
 	}
@@ -148,7 +124,7 @@ export class GameManager {
 
 		if(restartGame || this.game.width==0) {
 			const n = parseInt(this.puzzleType);
-			this.game = new Game({width:n,height:n});
+			this.game = new Game({width:n, height:n});
 			this.game.loadLevelString(this.PUZZLES.get(this.puzzleType)[this.puzzleIdx]);
 		}
 		
@@ -167,7 +143,7 @@ export class GameManager {
 		
 		// set up the view, and set all tiles to be rendered
 		if(this.view) {
-			this.view.setUp(this.game.width,this.game.height);
+			this.view.setUp(this.game.width, this.game.height);
 			this.paintAll();
 		}
 		
@@ -177,8 +153,8 @@ export class GameManager {
 
 	setSize(n: number) {
 		this.puzzleType = n.toString();
-		Storage.saveStr('puzzleType',this.puzzleType);
-		this.puzzleIdx = Storage.loadInt('puzzleIdx'+this.puzzleType,0);
+		Storage.saveStr('puzzleType', this.puzzleType);
+		this.puzzleIdx = Storage.loadInt('puzzleIdx'+this.puzzleType, 0);
 		this.updateStats();
 		this.restart();
 	}
@@ -186,10 +162,9 @@ export class GameManager {
 	updateLoopSet(clickedIdx: number = -1, surroundingTiles = [-1]) {
 		let alreadyLooped: Set<number> = new Set();
 		let newLooped: Set<number> = new Set();
-		/** @var {number[]} */
 		let tiles: number[] = [];
 		if(clickedIdx == -1) {	// check all tiles
-			for(let n=0;n<(this.game.height*this.game.width);n++) {
+			for(let n=0; n<(this.game.height*this.game.width); n++) {
 				tiles.push(n);
 			}
 		} else { // just check the tiles near where we clicked
@@ -199,7 +174,7 @@ export class GameManager {
 			}
 			for(let y=0; y<this.game.height; y++) {
 				for(let x=0; x<this.game.width; x++) {
-					if(this.game.grid[y][x].looped) alreadyLooped.add(this.game.idxFromXy(x,y));
+					if(this.game.grid[y][x].looped) alreadyLooped.add(this.game.idxFromXy(x, y));
 				}
 			}
 		}
@@ -248,19 +223,19 @@ export class GameManager {
 		// note: paintAll does not call render(), render will be called by the animationFrame main() loop
 		this.renderSet = new Set();
 		this.updateLoopSet();
-		for(let i=0;i<(this.game.height*this.game.width);i++) {
+		for(let i=0; i<(this.game.height*this.game.width); i++) {
 			this.renderSet.add(i);
 		}
 	}
 	saveGame() {
-		Storage.saveObj('savegame',this.game);
+		Storage.saveObj('savegame', this.game);
 	}
 
 	loadGame(n: number) {
 		// will return a fully loaded game, or just a dummy game
 		this.showTimer = (Storage.loadStr('showTimer','true') === 'true');
 		this.showFPS = (Storage.loadStr('showFPS','false') === 'true');
-		let loaded = Storage.loadObj('savegame',{width:0,height:0});
+		let loaded = Storage.loadObj('savegame',{width:0, height:0});
 		return new Game(loaded);
 	}
 	speedTest() {
@@ -294,7 +269,6 @@ export class GameManager {
 		Storage.saveObj('speedTest', speedTestArr);
 	}
 	updateStats() {
-		/** @type {Array<number>} */
 		let hsmap = Storage.loadMap('highscore'+this.puzzleType, new Map());
 		let hs = [ ...hsmap.values() ];
 		hs.sort((a, b) => a - b);

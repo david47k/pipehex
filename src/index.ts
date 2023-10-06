@@ -75,7 +75,7 @@ Array.prototype.forEach.call(sgs.children, (el) => {
     });
 });
 
-
+// Entry point. gameManager.render() will execute on every animation frame.
 ;(function () {
     function main(ts: number) {
         //gameManager.stopMain = window.requestAnimationFrame(main);

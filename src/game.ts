@@ -29,17 +29,12 @@ export interface Game {
 }
 
 export class Game {
-	/** @constructor
-	 *  @param {object} params
-	 * */
 	//constructor({ width=0, height=0, grid = null, solvedGrid = null, won = false, title = '(puzzle title)', timer = {time:0} } = {}) {
 	constructor(params = {}) {
 		// these are the defaults, and will be used if not overriden by params
 		this.width = 0;
 		this.height = 0;
-		/** @type {Tile[][]|null} */
 		this.grid =  null;
-		/** @type {Tile[][]|null} */
 		this.solvedGrid = null;
 		this.won = false;
 		this.title = '(puzzle title)';
@@ -249,8 +244,7 @@ export class Game {
 	getSurroundingTiles(x: number, y: number): number[] {
 		// return an array of surrounding tiles (i.e. not the ones on the edge)
 		// array of items [x,y]
-		/** @var {number[]} */
-		let arr = [];
+		let arr: number[] = [];
 		for(let a=0; a<6; a++) {
 			let nxy = this.xyAtAngle(x,y,a);	// get tile that's at that angle
 			if(nxy == null) continue; // no tile there
