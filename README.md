@@ -2,7 +2,7 @@
 
 A puzzle game. Rotate the tiles to make a continuous pipe, with no dead ends, and no loops.
 
-[Play the game!](https://pipehex.tacticat.co/)
+[Play the game!](https://tacticat.co/pipehex/)
 
 ![Screenshot of the game](public/screenshot-pipehex.webp)
 
