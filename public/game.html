@@ -8,9 +8,10 @@
     <!-- Copyright 2022 David Atkinson -->
     <style>
       * { box-sizing: border-box; outline: 0; margin: 0; }
-      body { -webkit-touch-callout: none !important;
-        touch-action: manipulation; } /* safari fixes */
-      a { -webkit-user-select: none !important; } /* safari fix */
+      html, body { user-select: none; touch-action: manipulation; -webkit-touch-callout: none !important; } /* safari fixes */
+      a { user-select: none; touch-action: manipulation; -webkit-user-select: none !important; } /* safari fix */
+      #container { touch-action: manipulation; }
+      canvas { touch-action: manipulation !important; }
       body { background: #000; color: #ddd; font-family: sans-serif; overflow: visible; }
       button,div,span { font-family: sans-serif; font-size: 12pt; font-weight: normal; }
       #menuzone { position: sticky; top: 0; }

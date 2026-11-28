@@ -75,6 +75,23 @@ Array.prototype.forEach.call(sgs.children, (el) => {
     });
 });
 
+var globalLastTouch: number = 0.0;
+
+// This will prevent a double-tap zoom, which interferes with rapid tapping of the tiles
+document.addEventListener('touchstart', function (e: any) { // e is a TouchEvent but we use some non-standard properties
+    var t2 = e.timeStamp;
+    var t1 = globalLastTouch;
+    var dt = t2 - t1;
+    var fingers = e.touches.length;
+    globalLastTouch = t2;
+  
+    if (!dt || dt > 500 || fingers > 1) return; // not double-tap
+  
+    e.preventDefault();
+    e.target.click();
+}); 
+ 
+
 // Entry point. gameManager.render() will execute on every animation frame.
 ;(function () {
     function main(ts: number) {
