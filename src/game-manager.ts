@@ -55,12 +55,12 @@ export class GameManager {
 		this.showSettings = false;
 		this.renderSet = new Set();
 		
-		readFile('/puzzles5.csv', a => this.PUZZLES.set('5', a));
-		readFile('/puzzles10.csv', a => this.PUZZLES.set('10', a ));
-		readFile('/puzzles15.csv', a => this.PUZZLES.set('15', a ));
-		readFile('/puzzles20.csv', a => this.PUZZLES.set('20', a ));
-		readFile('/puzzles30.csv', a => this.PUZZLES.set('30', a ));
-		readFile('/puzzles40.csv', a => this.PUZZLES.set('40', a ));
+		readFile('puzzles5.csv', a => this.PUZZLES.set('5', a));
+		readFile('puzzles10.csv', a => this.PUZZLES.set('10', a ));
+		readFile('puzzles15.csv', a => this.PUZZLES.set('15', a ));
+		readFile('puzzles20.csv', a => this.PUZZLES.set('20', a ));
+		readFile('puzzles30.csv', a => this.PUZZLES.set('30', a ));
+		readFile('puzzles40.csv', a => this.PUZZLES.set('40', a ));
 
 		this.game = this.loadGame(parseInt(this.puzzleType));
 		this.updateStats();
